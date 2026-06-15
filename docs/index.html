@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Woodworking Skill for Claude — dimensioned plans & 3D model</title>
+<meta name="description" content="Describe a piece of furniture, get dimensioned plans, a cut list, a cutting diagram, and an interactive 3D model. A skill for Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3efe6; --ink:#1b1f27; --muted:#5b6068;
+    --blue:#1d4ed8; --wood:#c8924a; --line:#ddd5c6; --panel:#14181f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:Inter,system-ui,sans-serif; line-height:1.6;
+    background-image:
+      linear-gradient(rgba(27,31,39,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(27,31,39,.035) 1px, transparent 1px);
+    background-size:26px 26px;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  a{color:inherit}
+  .display{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.02em}
+  .mono{font-family:"Space Mono",monospace}
+  .eyebrow{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--blue)}
+
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(8px);
+    background:rgba(243,239,230,.82);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px;letter-spacing:-.01em}
+  .brand span{color:var(--wood)}
+  .nav .links{display:flex;gap:22px;align-items:center;font-size:14px;font-weight:500}
+  .nav .links a{text-decoration:none;color:var(--muted);transition:color .15s}
+  .nav .links a:hover{color:var(--ink)}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:14px;
+    padding:10px 18px;border-radius:10px;transition:transform .12s,background .15s}
+  .btn-primary{background:var(--blue);color:#fff}
+  .btn-primary:hover{transform:translateY(-1px);background:#1741b8}
+  .btn-ghost{border:1px solid var(--ink);color:var(--ink)}
+  .btn-ghost:hover{background:var(--ink);color:var(--paper)}
+
+  .hero{padding:74px 0 30px}
+  .hero h1{font-size:clamp(40px,7vw,76px)}
+  .hero h1 .b{color:var(--blue)} .hero h1 .w{color:var(--wood)}
+  .hero p.lead{font-size:clamp(17px,2.2vw,21px);color:var(--muted);max-width:640px;margin:22px 0 30px}
+  .hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+
+  .cote{display:flex;align-items:center;gap:12px;margin:46px 0;color:var(--blue)}
+  .cote .bar{flex:1;height:1px;background:var(--blue);position:relative}
+  .cote .bar::before,.cote .bar::after{content:"";position:absolute;top:-5px;width:1px;height:11px;background:var(--blue)}
+  .cote .bar::before{left:0}.cote .bar::after{right:0}
+  .cote .lbl{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.05em;white-space:nowrap}
+
+  .viewer{background:var(--panel);border-radius:18px;overflow:hidden;
+    border:1px solid #232833;box-shadow:0 30px 60px -28px rgba(20,24,31,.55)}
+  .viewer .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #232833}
+  .viewer .dot{width:11px;height:11px;border-radius:50%}
+  .viewer .t{margin-left:10px;font-family:"Space Mono",monospace;font-size:12px;color:#8b93a3}
+  .viewer .t b{color:#cdd4e0}
+  .viewer .full{margin-left:auto;font-size:12px;color:#7dd3fc;text-decoration:none;font-family:"Space Mono",monospace}
+  .viewer iframe{display:block;width:100%;height:min(72vh,640px);border:0;background:var(--panel)}
+
+  section{padding:30px 0}
+  .sec-head{max-width:680px;margin-bottom:30px}
+  .sec-head h2{font-size:clamp(28px,4vw,40px)}
+  .sec-head p{color:var(--muted);margin-top:10px;font-size:17px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;
+    background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .cell{background:var(--paper);padding:18px 18px 20px}
+  .cell .n{font-family:"Space Mono",monospace;font-size:12px;color:var(--wood);font-weight:700}
+  .cell h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:16px;margin-top:6px}
+  .cell.star{background:#fbf3e6}
+  .cell.star .n{color:var(--blue)}
+
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .shot img{display:block;width:100%;height:auto}
+  .shot .cap{padding:12px 16px;font-family:"Space Mono",monospace;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+  .shot.dark{background:var(--panel)} .shot.dark .cap{color:#8b93a3;border-color:#232833}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .step{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+  .step .k{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:40px;color:var(--wood);line-height:1}
+  .step h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:19px;margin:10px 0 6px}
+  .step p{color:var(--muted);font-size:15px}
+
+  .rules{background:var(--ink);color:var(--paper);border-radius:18px;padding:38px 34px}
+  .rules h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(24px,3.4vw,32px);margin-bottom:24px}
+  .rules .r{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+  .rules .r div h4{font-family:"Space Mono",monospace;color:var(--wood);font-size:13px;letter-spacing:.05em;margin-bottom:8px}
+  .rules .r div p{color:#c9cdd4;font-size:15px}
+
+  .final{text-align:center;padding:64px 0}
+  .final h2{font-size:clamp(30px,5vw,48px)}
+  .final p{color:var(--muted);max-width:520px;margin:14px auto 28px;font-size:17px}
+  .final .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+  footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--ink)}
+
+  @media (max-width:560px){
+    .nav .links a.hideS{display:none}
+    .viewer iframe{height:64vh}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">Woodworking<span>·</span>skill</div>
+    <nav class="links">
+      <a href="#deliverables" class="hideS">Deliverables</a>
+      <a href="#demo">3D&nbsp;demo</a>
+      <a href="https://github.com/bacarndiaye/woodworking-skill" class="hideS">GitHub</a>
+      <a href="woodworking.skill" class="btn btn-primary">Install</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">A skill for Claude · Custom woodworking</div>
+    <h1 class="display">From sketch<br>to <span class="w">sawdust</span>.</h1>
+    <p class="lead">Describe a piece of furniture. Get <span style="color:var(--ink);font-weight:600">dimensioned plans</span>,
+      a cut list, an optimized cutting diagram — and a <span style="color:var(--blue);font-weight:600">3D model you
+      turn by hand</span>, part by part, dimensions on tap.</p>
+    <div class="cta">
+      <a href="#demo" class="btn btn-primary">Open the 3D demo</a>
+      <a href="woodworking.skill" class="btn btn-ghost">Download the skill</a>
+    </div>
+  </section>
+
+  <div class="cote" id="demo"><span class="lbl">3D model — live</span><span class="bar"></span><span class="lbl">click a part</span></div>
+
+  <!-- LIVE VIEWER -->
+  <section style="padding-top:0">
+    <div class="viewer">
+      <div class="bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e"></span>
+        <span class="dot" style="background:#28c840"></span>
+        <span class="t"><b>Bookcase</b> · 800 × 1800 × 300 mm</span>
+        <a class="full" href="demo.html" target="_blank" rel="noopener">full screen ↗</a>
+      </div>
+      <iframe src="demo.html" title="Interactive 3D model — bookcase" loading="lazy"></iframe>
+    </div>
+    <p class="mono" style="font-size:12px;color:var(--muted);margin-top:12px;text-align:center">
+      Drag to rotate · scroll / pinch to zoom · "exploded view" slider · click a part for its dimensions
+    </p>
+  </section>
+
+  <div class="cote"><span class="bar"></span><span class="lbl">14 deliverables per project</span><span class="bar"></span></div>
+
+  <!-- DELIVERABLES -->
+  <section id="deliverables">
+    <div class="sec-head">
+      <div class="eyebrow">The full package</div>
+      <h2 class="display">What Claude delivers</h2>
+      <p>A shop-ready build package, generated in the logical order of the project.</p>
+    </div>
+    <div class="grid">
+      <div class="cell"><div class="n">01</div><h3>Needs analysis</h3></div>
+      <div class="cell"><div class="n">02</div><h3>Overall dimensions</h3></div>
+      <div class="cell"><div class="n">03</div><h3>Concept sketch</h3></div>
+      <div class="cell"><div class="n">04</div><h3>Drawing of each part</h3></div>
+      <div class="cell"><div class="n">05</div><h3>Front · side · top views</h3></div>
+      <div class="cell"><div class="n">06</div><h3>Cut list (BOM)</h3></div>
+      <div class="cell"><div class="n">07</div><h3>Optimized cutting diagram</h3></div>
+      <div class="cell"><div class="n">08</div><h3>Hardware list</h3></div>
+      <div class="cell"><div class="n">09</div><h3>Tool list</h3></div>
+      <div class="cell"><div class="n">10</div><h3>Build &amp; assembly</h3></div>
+      <div class="cell"><div class="n">11</div><h3>Quality checks</h3></div>
+      <div class="cell"><div class="n">12</div><h3>Cost estimate</h3></div>
+      <div class="cell"><div class="n">13</div><h3>Safety precautions</h3></div>
+      <div class="cell star"><div class="n">14 ★</div><h3>Interactive 3D model</h3></div>
+    </div>
+  </section>
+
+  <div class="cote"><span class="bar"></span><span class="lbl">previews</span><span class="bar"></span></div>
+
+  <!-- GALLERY -->
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">Generated example</div>
+      <h2 class="display">One bookcase, three views</h2>
+      <p>The same piece, from assembled render to build plans — all in millimeters.</p>
+    </div>
+    <div class="gallery">
+      <div class="shot"><img src="assets/hero-3d.png" alt="Assembled 3D render"><div class="cap">3D assembled · overall dimensions</div></div>
+      <div class="shot dark"><img src="assets/exploded.png" alt="Exploded view"><div class="cap">exploded view · assembly order</div></div>
+      <div class="shot"><img src="assets/plans-2d.png" alt="2D dimensioned plans" style="background:#fff"><div class="cap">dimensioned plans · front / side / top</div></div>
+    </div>
+  </section>
+
+  <div class="cote"><span class="bar"></span><span class="lbl">3 steps</span><span class="bar"></span></div>
+
+  <!-- STEPS -->
+  <section>
+    <div class="steps">
+      <div class="step"><div class="k">1</div><h3>Describe</h3><p>Use, location, available dimensions, material, finish, load. A photo or sketch helps.</p></div>
+      <div class="step"><div class="k">2</div><h3>Design</h3><p>Claude proposes options, computes clearances, sizes the hardware, and generates plans and the 3D model.</p></div>
+      <div class="step"><div class="k">3</div><h3>Build</h3><p>Cut list, cutting diagram, shopping list, assembly steps, and checks: ready for the shop.</p></div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section>
+    <div class="rules">
+      <h2>Three rules, baked in</h2>
+      <div class="r">
+        <div><h4>// millimeters</h4><p>Every dimension in mm. No ambiguous units, ever.</p></div>
+        <div><h4>// never invented</h4><p>A missing dimension is asked for, not guessed. Assumptions are flagged before cutting.</p></div>
+        <div><h4>// clearances subtracted</h4><p>Available space isn't the part dimension: thicknesses, gaps, and joinery are subtracted.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="final">
+    <h2 class="display">Ready to cut accurately?</h2>
+    <p>Install the skill in Claude and describe your first piece.</p>
+    <div class="cta">
+      <a href="woodworking.skill" class="btn btn-primary">Download woodworking.skill</a>
+      <a href="https://github.com/bacarndiaye/woodworking-skill" class="btn btn-ghost">View the code on GitHub</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>Woodworking Skill · open-source under the MIT License</div>
+    <div><a href="demo.html">3D demo</a> · <a href="https://github.com/bacarndiaye/woodworking-skill">GitHub</a> · <a href="woodworking.skill">Install</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
