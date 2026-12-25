@@ -1,140 +1,137 @@
-# 2D plans, dimensioning, cut list, and cutting diagram
+# 2D plans, dimensioning, cut list, and guillotine cutting diagrams
 
-Covers deliverables 4 to 7: dimensioned part drawings, orthographic views, the cut list, and the
-optimized cutting diagram. Everything in millimeters.
+Covers deliverables 5–8: part drawings, orthographic SVG views, cut list (Markdown + CSV), and
+guillotine cutting diagrams. All dimensions in millimeters (mm).
 
-## Dimensioning conventions
+## Preferred path: generate from `project.json`
 
-- **Unit**: mm, everywhere, without repeating "mm" on every dimension if a general note states it
-  ("Dimensions in mm" in the title block).
-- **Dual dimension chain**: an outer chain for overall dimensions (envelope), an inner chain for
-  detail dimensions (centers, shelf positions, borings). Avoid redundant dimensions that contradict
-  each other when something changes.
-- **Functional dimensions first**: dimension what must be accurate for the piece to work (inside
-  carcass width, drawer clearance height, hinge centers) rather than convenient but useless
-  dimensions.
-- **Dimensioning origin**: start from a reference face (often the left side and the bottom) and
-  dimension as a chain or by accumulation from that origin, to limit error stack-up.
-- **References**: each part carries a reference (A, B, C…) echoed in the cut list, the views, and the
-  cutting diagram.
-- **Grain / decor direction**: on solid wood, visible plywood, and wood-decor melamine, show the
-  grain direction with an arrow. It drives breakdown and appearance.
-- **Scale**: state the scale (1:10, 1:20…) and respect it. In SVG, work at real size in mm then apply
-  a factor via the `viewBox` / `transform` attribute.
+Whenever shell execution is available, run:
 
-## Orthographic views — SVG template
-
-Produce three dimensioned views: **front**, **side** (profile), **top**. Generate them in SVG (crisp,
-zoomable, printable). The template below draws one dimensioned view; duplicate it for the three views,
-adapting the silhouette and dimensions. Work in mm coordinates and set the `viewBox` to the part
-dimensions plus a margin for dimensions.
-
-```html
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 1040 2040" width="100%" style="max-width:520px;background:#fff;font-family:system-ui,sans-serif">
-  <!-- style markers -->
-  <defs>
-    <marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-      <path d="M0,0 L8,4 L0,8 Z" fill="#1d4ed8"/>
-    </marker>
-  </defs>
-  <!-- FRONT VIEW: example carcass 800 x 1800, sides 18, shelves -->
-  <g stroke="#222" stroke-width="3" fill="#f4efe6">
-    <rect x="0" y="0" width="800" height="1800"/>            <!-- envelope -->
-  </g>
-  <g stroke="#222" stroke-width="2" fill="#e8e0d0">
-    <rect x="0"   y="0"    width="18"  height="1800"/>       <!-- left side -->
-    <rect x="782" y="0"    width="18"  height="1800"/>       <!-- right side -->
-    <rect x="18"  y="0"    width="764" height="18"/>         <!-- top -->
-    <rect x="18"  y="1782" width="764" height="18"/>         <!-- bottom -->
-    <rect x="18"  y="892"  width="764" height="18"/>         <!-- fixed shelf -->
-    <rect x="18"  y="312"  width="764" height="18"/>
-    <rect x="18"  y="602"  width="764" height="18"/>
-    <rect x="18"  y="1192" width="764" height="18"/>
-    <rect x="18"  y="1492" width="764" height="18"/>
-  </g>
-  <!-- DIMENSIONS: outer chain (width, height) -->
-  <g stroke="#1d4ed8" stroke-width="1.5" fill="#1d4ed8" font-size="34" font-weight="700">
-    <!-- overall width, below the part -->
-    <line x1="0" y1="1880" x2="800" y2="1880" marker-start="url(#ar)" marker-end="url(#ar)"/>
-    <text x="400" y="1940" text-anchor="middle">800</text>
-    <!-- overall height, on the left -->
-    <line x1="-80" y1="0" x2="-80" y2="1800" marker-start="url(#ar)" marker-end="url(#ar)"/>
-    <text x="-95" y="900" text-anchor="middle" transform="rotate(-90 -95 900)">1800</text>
-  </g>
-  <!-- inner chain: shelf positions (centers from the bottom) -->
-  <g stroke="#0a7d4d" stroke-width="1.2" fill="#0a7d4d" font-size="26" font-weight="600">
-    <line x1="840" y1="892" x2="840" y2="1782" marker-start="url(#ar)" marker-end="url(#ar)"/>
-    <text x="880" y="1340" text-anchor="middle" transform="rotate(-90 880 1340)">≈ 880</text>
-  </g>
-  <text x="400" y="-60" text-anchor="middle" font-size="40" font-weight="800" fill="#111">FRONT VIEW — scale 1:10 — dimensions in mm</text>
-</svg>
+```bash
+python3 scripts/woodwork_engine.py build project.json --out ./build --strict
 ```
 
-**Adapt for each view**:
-- **Front**: width × height, fronts, vertical positions (shelves, rails, drawer openings).
-- **Side / profile**: depth × height, any overhang, back setback, drawer and slide depth, hinge
-  position in depth.
-- **Top**: width × depth, side thickness, back setback, top overhang.
+This generates `plans-2d.svg`, `cutting-diagrams.svg`, `summary.md`, and `cutlist.csv` directly
+from the validated 3D geometry — guaranteeing zero overlap and exact agreement with the 3D viewer.
+Use the manual rules and SVG templates below only when no shell is available or when annotating
+extra machining details (grooves, hinge borings, tenons).
 
-Always show at least: the full envelope, visible thicknesses, and the 2–3 decisive functional
-dimensions of the view. Flag any critical dimensions to re-check in the "Dimensions to verify before
-cutting" section.
+## Dimensioning & cut-list conventions
 
-## Cut list — template
+- **Unit**: mm everywhere; state `"Dimensions in mm"` in the title block.
+- **Length = grain direction**: by cabinetmaking convention, **Length (L)** is ALWAYS parallel to
+  the wood grain or melamine decor — even when `Length < Width`. Never swap L and W on grained stock.
+- **Edge banding notation**: label the 4 edges of each rectangular part as:
+  - `L1`, `L2` = the two edges parallel to Length (long edges),
+  - `l1`, `l2` = the two edges parallel to Width (short edges).
+  - Example: `L1` (front edge of a shelf), `L1+L2+l1+l2` or `all` (door front).
+  - If banding thickness is **≥ 1.5 mm** (e.g. 2 mm ABS), list BOTH **Finished** and **Raw Cut**
+    dimensions (deducting `edge_t` per banded edge).
+- **Dual dimension chain**:
+  - **Outer chain (blue `#1d4ed8`)**: overall envelope (`W`, `H`, `D`).
+  - **Inner chain (green `#0a7d4d`)**: decisive functional dimensions (clear bay heights/widths,
+    shelf spacing, toe-kick height, overhang). Avoid redundant over-constrained chains.
+- **Door swing convention (ISO / DIN)**: on the front view, draw a dashed triangle across each
+  hinged door with the **apex pointing toward the handle side** and the base along the hinge side.
+- **References**: assign a unique short ref (`A, B, C…`) reused identically across 2D views, cut
+  list, cutting diagrams, and the 3D model.
 
-The cut list is the source of truth: cutting diagram, budget, and shopping list all derive from it.
-Present a clear Markdown table:
+## Cut list — table & CSV format
+
+Group identical parts onto a single row with `Qty`:
 
 | Ref | Description | Qty | Length (mm) | Width (mm) | Thick. (mm) | Material | Edge banding | Notes |
-|-----|-------------|-----|------------|-----------|-------------|----------|--------------|-------|
-| A | Side | 2 | 1800 | 400 | 18 | Melamine | 1 long edge (front) | Hinge boring if door |
-| B | Top / bottom | 2 | 764 | 400 | 18 | Melamine | 1 front edge | Captured between sides |
-| C | Fixed shelf | 1 | 764 | 398 | 18 | Melamine | 1 front edge | Stiffens the carcass |
-| D | Adjustable shelf | 4 | 764 | 388 | 18 | Melamine | 1 front edge | On pins, back setback |
-| F | Back panel | 1 | 800 | 1800 | 8 | Plywood | — | Surface-mounted or grooved |
+|-----|-------------|----:|------------:|-----------:|------------:|----------|--------------|-------|
+| A | Side (left / right) | 2 | 1800 | 292 | 18 | Melamine | L1 | 32 mm pin rows at 37 mm from front |
+| B | Top / bottom | 2 | 764 | 292 | 18 | Melamine | L1 | Captured between sides (dowels) |
+| C | Fixed shelf | 1 | 764 | 290 | 18 | Melamine | L1 | Mid-height brace |
+| D | Adjustable shelf | 4 | 762 | 280 | 18 | Melamine | L1 | 2 mm width + 10 mm back clearance |
+| F | Back panel | 1 | 1800 | 800 | 8 | Plywood | — | Surface-mounted at rear |
 
-Rules:
-- **Compute each part dimension** by subtraction from the envelope and the clearances (see
-  `joinery-calculations.md`). E.g. top/bottom between the sides: `inside width = 800 − 2×18 = 764`.
-- **State edge banding** part by part (visible edges only): it drives time and cost.
-- **Count identical parts** in the Qty column, but list them once.
-- **Check consistency**: the sum of the cut-list areas must match the take-off from the cutting
-  diagram.
+**CSV export** (directly importable into *CutList Optimizer* and *OpenCutList*):
 
-## Optimized cutting diagram
+```csv
+Length,Width,Qty,Material,Label,Enabled,Grain
+1800,292,2,melamine_18mm,A - Left side / Right side,true,true
+764,292,2,melamine_18mm,B - Bottom / Top,true,true
+764,290,1,melamine_18mm,C - Fixed shelf,true,true
+762,280,4,melamine_18mm,D - Adjustable shelf,true,true
+1800,800,1,plywood_8mm,F - Back panel,true,false
+```
 
-Goal: get every part out of the **fewest sheets**, minimizing waste and respecting decor direction.
+## Guillotine cutting optimization rules
 
-Method:
-1. **Group by sheet** (same material + same thickness). One cut list can consume several different
-   sheets (e.g. 18 mm melamine + 8 mm plywood for backs).
-2. **Pick the sheet format** from `references/materials-hardware.md` (e.g. melamine 2800×2070, plywood
-   2500×1250…). Account for the format actually available from the supplier.
-3. **Kerf**: subtract the kerf width at each cut. Default **3 to 4 mm** (circular blade). State it
-   explicitly.
-4. **Nest** the parts: place the large parts first, then fill with the small ones. If the decor has a
-   direction (wood-decor melamine, laminate), orient all visible parts the same way — this lowers
-   yield but is visually mandatory.
-5. **Count**: number of sheets per material, **waste ratio** (% of area lost), and list the reusable
-   offcuts (> ~150 mm).
+Real panel saws and track saws make **straight edge-to-edge (guillotine) cuts** — never arbitrary
+interlocking "Tetris" layouts.
 
-Show the result in SVG: one rectangle per sheet to scale, parts placed and labeled by reference.
-Minimal template:
+1. **Group by material + thickness** (one sheet format per group from `materials-hardware.md`).
+2. **Perimeter trim cut**: deduct **10–15 mm** on all 4 factory edges (`usable = (L − 2×trim) × (W − 2×trim)`)
+   to square the sheet and remove chipped edges.
+3. **Blade kerf**: deduct **3–4 mm** between every adjacent part (state the assumed kerf).
+4. **Grain / decor lock**: when decor or veneer is directional, keep every part's `Length` parallel
+   to the sheet's `Length` — **never rotate 90°**, even if it increases waste.
+5. **Report**: sheet count per material, **waste ratio (%)** against full sheet area, and **reusable
+   offcuts** (`≥ 150 × 150 mm`).
+
+## Manual SVG templates (no-shell fallback)
+
+### Orthographic front view (note `orient="auto-start-reverse"` so both arrowheads point outward)
 
 ```html
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 2880 2150" width="100%" style="max-width:640px;background:#fff;font-family:system-ui,sans-serif">
-  <rect x="0" y="0" width="2800" height="2070" fill="#fbf7ef" stroke="#222" stroke-width="4"/>
-  <!-- each part: rect + reference label; positions = result of nesting -->
-  <g font-size="60" font-weight="700" text-anchor="middle">
-    <rect x="10"   y="10"  width="400" height="1800" fill="#e5dcc7" stroke="#1d4ed8" stroke-width="3"/><text x="210" y="920">A ×1</text>
-    <rect x="416"  y="10"  width="400" height="1800" fill="#e5dcc7" stroke="#1d4ed8" stroke-width="3"/><text x="616" y="920">A ×1</text>
-    <rect x="822"  y="10"  width="764" height="400"  fill="#ded3ba" stroke="#1d4ed8" stroke-width="3"/><text x="1204" y="220">B</text>
-    <!-- … complete per the actual nesting … -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-140 -120 1120 2060" width="100%" style="max-width:520px;background:#fff;font-family:system-ui,sans-serif">
+  <defs>
+    <marker id="ar-blue" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto-start-reverse">
+      <path d="M0,1 L8,4.5 L0,8 Z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="ar-green" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#0a7d4d"/>
+    </marker>
+  </defs>
+  <!-- Envelope & parts (800 x 1800 carcass, 18 mm panels) -->
+  <g stroke="#1f2937" stroke-width="2.5" fill="#e8dfd0">
+    <rect x="0"   y="0"    width="18"  height="1800"/> <!-- A: left side -->
+    <rect x="782" y="0"    width="18"  height="1800"/> <!-- A: right side -->
+    <rect x="18"  y="0"    width="764" height="18"/>   <!-- B: top -->
+    <rect x="18"  y="1782" width="764" height="18"/>   <!-- B: bottom -->
+    <rect x="18"  y="891"  width="764" height="18"/>   <!-- C: fixed shelf -->
+    <rect x="19"  y="297"  width="762" height="18"/>   <!-- D: adjustable shelves -->
+    <rect x="19"  y="592"  width="762" height="18"/>
+    <rect x="19"  y="1187" width="762" height="18"/>
+    <rect x="19"  y="1482" width="762" height="18"/>
   </g>
-  <text x="1400" y="-10" text-anchor="middle" font-size="64" font-weight="800">Sheet 1 — Melamine 18 mm — 2800×2070 — kerf 4 mm</text>
+  <!-- Outer chain (overall envelope) -->
+  <g stroke="#1d4ed8" stroke-width="2" fill="#1d4ed8" font-size="34" font-weight="700">
+    <line x1="0" y1="1875" x2="800" y2="1875" marker-start="url(#ar-blue)" marker-end="url(#ar-blue)"/>
+    <text x="400" y="1925" text-anchor="middle">800</text>
+    <line x1="-75" y1="0" x2="-75" y2="1800" marker-start="url(#ar-blue)" marker-end="url(#ar-blue)"/>
+    <text x="-95" y="900" text-anchor="middle" transform="rotate(-90 -95 900)">1800</text>
+  </g>
+  <!-- Inner chain (clear vertical openings) -->
+  <g stroke="#0a7d4d" stroke-width="1.6" fill="#0a7d4d" font-size="26" font-weight="600">
+    <line x1="855" y1="909" x2="855" y2="1782" marker-start="url(#ar-green)" marker-end="url(#ar-green)"/>
+    <text x="892" y="1345" text-anchor="middle" transform="rotate(-90 892 1345)">873</text>
+  </g>
+  <text x="400" y="-55" text-anchor="middle" font-size="38" font-weight="800" fill="#111">FRONT VIEW — scale 1:10 — dimensions in mm</text>
 </svg>
 ```
 
-If an external optimizer is used (CutList Optimizer, OpenCutList for SketchUp), provide the cut list
-in the expected format (length, width, quantity, material, grain) and report the result (number of
-sheets, yield) in the package.
+Duplicate and adapt for **Side view** (`depth × height`, showing back panel thickness, shelf setback,
+and overhang) and **Top view** (`width × depth`, showing side thicknesses and back mounting).
+
+### Cutting diagram SVG (guillotine, grain locked along X, 10 mm trim, 4 mm kerf)
+
+```html
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -110 2920 2230" width="100%" style="max-width:680px;background:#fff;font-family:system-ui,sans-serif">
+  <rect x="0" y="0" width="2800" height="2070" fill="#f3efe6" stroke="#111" stroke-width="5"/>
+  <rect x="10" y="10" width="2780" height="2050" fill="#fbf9f4" stroke="#9ca3af" stroke-width="2" stroke-dasharray="16,12"/>
+  <!-- Grain runs horizontally (along 2800 mm Length); kerf = 4 mm -->
+  <g font-size="50" font-weight="700" text-anchor="middle" fill="#111">
+    <rect x="10"   y="10"  width="1800" height="292" fill="#e5dcc7" stroke="#1d4ed8" stroke-width="3.5"/><text x="910"  y="170">A (1800×292)</text>
+    <rect x="10"   y="306" width="1800" height="292" fill="#e5dcc7" stroke="#1d4ed8" stroke-width="3.5"/><text x="910"  y="466">A (1800×292)</text>
+    <rect x="1814" y="10"  width="764"  height="292" fill="#d8e2dc" stroke="#1d4ed8" stroke-width="3.5"/><text x="2196" y="170">B (764×292)</text>
+    <rect x="1814" y="306" width="764"  height="292" fill="#d8e2dc" stroke="#1d4ed8" stroke-width="3.5"/><text x="2196" y="466">B (764×292)</text>
+    <!-- Continue placing C and D×4 in the remaining strip with 4 mm kerf -->
+  </g>
+  <text x="1400" y="-35" text-anchor="middle" font-size="56" font-weight="800" fill="#111">Sheet 1 — Melamine 18 mm — 2800×2070 — trim 10 mm · kerf 4 mm · grain →</text>
+</svg>
+```

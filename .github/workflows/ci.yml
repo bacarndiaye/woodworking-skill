@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run engine unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Validate example projects
+        run: |
+          for f in examples/*.json; do
+            echo "Validating $f"
+            python3 skill/scripts/woodwork_engine.py validate "$f"
+          done
+      - name: Check package and demo freshness
+        run: |
+          ./scripts/package.sh
+          git diff --exit-code docs/demo.html dist/woodworking.skill docs/woodworking.skill

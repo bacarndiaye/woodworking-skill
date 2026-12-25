@@ -1,0 +1,81 @@
+{
+  "title": "Solid Oak Desk 1400 × 740 × 700",
+  "envelope": { "w": 1400, "h": 740, "d": 700 },
+  "kerf": 4,
+  "trim": 10,
+  "boards": {
+    "oak_30": {
+      "material": "Solid Oak",
+      "thickness": 30,
+      "length": 2500,
+      "width": 1220,
+      "grain": true
+    }
+  },
+  "parts": [
+    {
+      "ref": "T", "name": "Tabletop",
+      "x": 0, "y": 710, "z": 0, "w": 1400, "h": 30, "d": 700,
+      "mat": "oak", "board": "oak_30", "grain_axis": "w",
+      "role": "top", "notes": "Attach to aprons with Z-clips / figure-8 fasteners"
+    },
+    {
+      "ref": "L", "name": "Leg back-left",
+      "x": 60, "y": 0, "z": 40, "w": 55, "h": 710, "d": 55,
+      "mat": "oak", "grain_axis": "h",
+      "role": "leg", "notes": "55x55 solid oak, mortised for aprons"
+    },
+    {
+      "ref": "L", "name": "Leg back-right",
+      "x": 1285, "y": 0, "z": 40, "w": 55, "h": 710, "d": 55,
+      "mat": "oak", "grain_axis": "h",
+      "role": "leg", "notes": "55x55 solid oak, mortised for aprons"
+    },
+    {
+      "ref": "L", "name": "Leg front-left",
+      "x": 60, "y": 0, "z": 605, "w": 55, "h": 710, "d": 55,
+      "mat": "oak", "grain_axis": "h",
+      "role": "leg", "notes": "55x55 solid oak, mortised for aprons"
+    },
+    {
+      "ref": "L", "name": "Leg front-right",
+      "x": 1285, "y": 0, "z": 605, "w": 55, "h": 710, "d": 55,
+      "mat": "oak", "grain_axis": "h",
+      "role": "leg", "notes": "55x55 solid oak, mortised for aprons"
+    },
+    {
+      "ref": "R", "name": "Front apron",
+      "x": 115, "y": 635, "z": 625, "w": 1170, "h": 75, "d": 22,
+      "mat": "oak", "grain_axis": "w",
+      "role": "apron", "notes": "Knee clearance = 635 mm"
+    },
+    {
+      "ref": "R", "name": "Back apron",
+      "x": 115, "y": 635, "z": 53, "w": 1170, "h": 75, "d": 22,
+      "mat": "oak", "grain_axis": "w",
+      "role": "apron", "notes": "Grooved inside for Z-clips"
+    },
+    {
+      "ref": "S", "name": "Left apron",
+      "x": 73, "y": 635, "z": 95, "w": 22, "h": 75, "d": 510,
+      "mat": "oak", "grain_axis": "d",
+      "role": "apron", "notes": "Grooved inside for Z-clips"
+    },
+    {
+      "ref": "S", "name": "Right apron",
+      "x": 1305, "y": 635, "z": 95, "w": 22, "h": 75, "d": 510,
+      "mat": "oak", "grain_axis": "d",
+      "role": "apron", "notes": "Grooved inside for Z-clips"
+    }
+  ],
+  "shelf_checks": [
+    {
+      "ref": "T (tabletop span between legs)",
+      "span": 1170,
+      "depth": 700,
+      "thickness": 30,
+      "material": "oak",
+      "load_kg": 40
+    }
+  ]
+}

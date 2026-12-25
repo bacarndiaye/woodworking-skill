@@ -1,42 +1,46 @@
 ---
 name: woodworking
 description: >
-  Complete design of custom woodworking and cabinetmaking projects from a description, photos,
-  sketches, or dimensions. Produces a needs analysis, dimensioned 2D plans (front, side, and top
-  views), an INTERACTIVE 3D MODEL you can inspect (rotate, zoom, exploded view, dimensions shown on
-  click), a cut list of parts, an optimized cutting diagram, the hardware list, the tool list, the
-  build and assembly steps, quality checks, a cost estimate, and safety precautions. Use this WHENEVER
-  the user mentions custom furniture, a cabinet, a carcass, a bookshelf, a bookcase, a wardrobe, a
-  closet, a shelf or shelving, a countertop, a desk, a table, a built-in, a workbench, woodworking,
-  joinery, cabinetmaking, a cutting diagram, a cut list, wood joints, or asks for "furniture plans"
-  or a "3D model" of furniture — even without using the word "woodworking".
+  Custom woodworking and cabinetmaking design: dimensioned 2D SVG plans, cut lists, guillotine
+  cutting diagrams, shelf deflection checks, hardware sizing, and an interactive 3D HTML model.
+  Use when designing custom furniture (cabinet, bookcase, wardrobe, shelving, desk, table, built-in,
+  workbench / meuble sur mesure, menuiserie, caisson, bibliothèque, placard, établi), computing wood
+  joinery or shelf sag, optimizing sheet cutting (fiche de débit, plan de découpe), or building a 3D
+  furniture model.
 ---
 
-# Woodworking — design, plans, and 3D model
+# Woodworking — design, plans, and interactive 3D model
 
-This skill turns a furniture description into a complete, shop-ready build package and an
-**interactive 3D model**. It targets a woodworker or serious DIYer who has to buy the material, cut
-accurately, and assemble without surprises.
+Turn a furniture description, sketch, or photo into a verified, shop-ready build package and an
+interactive 3D viewer. Respond in the user's language.
 
 ## Non-negotiable rules
 
-Three rules anchor the whole skill. They exist because one wrong dimension or one ambiguous unit
-costs a full sheet and a day of work.
-
-1. **Everything is in millimeters (mm).** Never cm, never inches. A dimension with no unit is in mm.
-2. **Never invent an important dimension.** If an overall dimension (available width, height, depth),
-   a panel thickness, or a load to support is missing, ask for it. If the user still wants a draft,
-   make an assumption that is **explicitly flagged** and listed in the "Dimensions to verify before
-   cutting" section.
-3. **Always separate available space from part dimension.** The available space is the room you have;
-   the part dimension accounts for functional clearances, thicknesses, and joinery (see
+1. **Millimeters everywhere (mm).** Every output dimension is in mm (no cm, no inches). If the user
+   provides imperial input, convert explicitly to mm and confirm the converted values.
+2. **Never invent a critical dimension.** Without the 6 🔴 fields below, ask first. If the user
+   explicitly asks for a draft, flag every assumed value in **"Dimensions to verify before cutting"**.
+3. **Available space ≠ part dimension.** Subtract panel thicknesses, functional clearances, edge
+   banding (≥ 1.5 mm), and joinery from the exterior envelope (see
    `references/joinery-calculations.md`).
+4. **Single source of truth (SSOT).** Every deliverable (2D views, cut list, cutting diagram,
+   shopping list, 3D viewer) derives from the same `project.json` validated by
+   `scripts/woodwork_engine.py` whenever a shell is available. Zero manual arithmetic drift.
 
-## Step 0 — Gather the information
+## Adaptive modes
 
-Start by filling in this brief. Fields marked 🔴 are critical: without them, do not start cutting.
-If any are missing, ask for them (a tappable-options picker works well for material, finish, or joint
-type; an open question for dimensions).
+Match the deliverable scope to the request:
+
+- **Full build package (default)** — run **Phase 1 (Design Lock)**, confirm the chosen option with
+  the user, then generate **Phase 2 (Shop Package)**. If the user already supplied every 🔴 field
+  and asks for everything at once, execute both phases without stalling.
+- **Express / focused task** — if the user asks only for a **cutting diagram**, **deflection check**,
+  **cut list**, **hardware sizing**, or **3D model**, deliver only that branch plus any critical
+  safety/fit warnings (skip unrelated sections).
+
+## Step 0 — Project brief
+
+Gather the brief before designing. Fields marked 🔴 are mandatory before cutting.
 
 ```
 Project type          :
@@ -48,125 +52,102 @@ Location              :
 🔴 Desired material   :
 🔴 Panel thickness    :            mm
 Color / finish        :
-Number of doors       :
-Number of drawers     :
-Number of shelves     :
+Doors / drawers / shelves :
 🔴 Load to support    :            kg (per shelf / per drawer)
 Budget                :            (currency)
 Tools available       :
-Specific constraints  :   (toe kick, pipe, outlet, out-of-square wall, uneven floor…)
+Constraints           :   (toe kick, pipes, outlets, out-of-square walls, uneven floor…)
 Photos / sketches     :
 ```
 
-If photos or sketches are provided, analyze them: check wall plumb, obstacles (outlets, pipes, toe
-kicks, radiators), the expected style, and any readable dimension. Never derive a precise dimension
-from a photo without confirming it.
+When photos or sketches are attached, note obstacles (outlets, baseboards, pipes, radiators),
+plumb/squareness cues, and style. Confirm any dimension read from a photo before treating it as exact.
 
-## Steps 1 → 14 — The deliverables
+## Phase 1 — Design lock (steps 1–3)
 
-Produce the following sections **in this order**. This is the skeleton of the package; each project
-fills it in. For the technical sections, rely on the reference files indicated.
+1. **Needs analysis & options** — restate use, constraints, and priorities. When meaningful trade-offs
+   exist (plinth vs. wall-hung, overlay vs. inset fronts, side-mount vs. undermount slides, sheet
+   vs. solid wood), compare **2–3 options** with pros/cons and recommend one.
+2. **Overall dimensions & structural logic** — state the exterior envelope and subtraction logic
+   (e.g., which parts wrap which, back-panel mounting, drawer/door clearances). Check ergonomic
+   standards (`references/solid-wood-furniture.md` for tables/desks/seating) and shelf sag
+   (`references/joinery-calculations.md`).
+3. **Concept layout** — concise schematic (or quick 3D preview) showing bays, dividers, doors, and
+   drawers. **Pause for user confirmation** if an option or assumed dimension needs approval.
 
-### 1. Needs analysis
-Restate the use, constraints, and priorities (looks / cost / strength / lead time). If several
-solutions are possible (e.g. wall-hung vs. plinth-mounted carcass, overlay vs. inset fronts, ball-
-bearing vs. full-extension drawer slides), present **2–3 options** with their trade-offs before
-settling on one.
+## Phase 2 — Verified shop package (steps 4–14)
 
-### 2. Overall dimensions
-The chosen exterior envelope and the structural principle. State the subtraction logic here: "inside
-carcass width = outside width − 2 × side thickness", etc. Refer to
-`references/joinery-calculations.md` for drawer/door clearances and back-panel setback.
+### Build & verify with the deterministic engine
 
-### 3. Concept sketch
-A simple schematic (3D or line perspective) showing the general layout: number of carcasses, position
-of dividers, doors, and drawers. Use the 3D model (deliverable 14) for the detailed render; keep this
-schematic.
+When a shell is available, author `project.json` (right-handed coordinates: origin at
+**back–bottom–left**, `+X` width right, `+Y` height up, `+Z` depth toward **front**) and run:
 
-### 4. Dimensioned drawing of each part
-For **every** part in the cut list, give its finished dimensions (length × width × thickness in mm),
-the grain or face direction if relevant, and the machining (grooves, rabbets, hinge borings, shelf-pin
-positions). See `references/plans-2d.md` for dimensioning conventions and the SVG template.
+```bash
+python3 scripts/woodwork_engine.py build project.json --out ./build --strict
+```
 
-### 5. Front, side, and top views
-Three dimensioned orthographic views (front, side, top), to scale, with overall and key functional
-dimensions. Generate them in **SVG** from the template in `references/plans-2d.md`. Always show the
-scale and carry a dual dimension chain: overall dimensions in the outer chain, detail dimensions in
-the inner chain.
+Inspect `report.json` and `summary.md`:
+- `validation.ok` **must be `true`** (0 3D collisions, exact envelope match, every part fits its
+  trimmed sheet). Fix `project.json` and re-run until green.
+- Every `shelf_checks` item should be `OK` (deflection ≤ `min(L/360, 3.0 mm)`). If `WARN` or `FAIL`,
+  adjust thickness, add a stiffener/divider, or flag the design trade-off explicitly.
 
-### 6. Cut list (bill of materials)
-Summary table. Columns: Ref · Description · Qty · Length (mm) · Width (mm) · Thickness (mm) · Material
-· Edge banding · Notes. This is the keystone of the package: the cutting diagram, the budget, and the
-shopping list all derive from it. Detailed template in `references/plans-2d.md`.
+The engine outputs `summary.md`, `cutlist.csv` (CutList Optimizer / OpenCutList format),
+`plans-2d.svg`, `cutting-diagrams.svg`, and `model-3d.html`. If no shell is available, follow the
+manual templates in `references/plans-2d.md` and `references/viewer-3d.md`.
 
-### 7. Cutting diagram
-Optimize how parts nest on standard sheets (formats in `references/materials-hardware.md`). Give: the
-number of sheets needed, a nesting layout per sheet (ideally an SVG of each sheet with parts placed),
-the kerf accounted for (3–4 mm by default), and the waste ratio. Respect decor/grain direction on
-melamine/laminate. Method and SVG in `references/plans-2d.md`.
+### Required deliverables (in order)
 
-### 8. Hardware list
-Hinges, slides, shelf pins, screws, dowels, biscuits, handles, feet, wall-fixing systems, soft-close
-dampers. Exact quantities and size references (e.g. "Ø35 cup concealed hinge, 0 crank; full-extension
-slide 450 mm"). See `references/materials-hardware.md` for sizing (number of hinges per door, slide
-length per depth, etc.).
+4. **Dimensions to verify before cutting** — boxed checklist of every critical field measurement
+   (wall width at 3 heights, plumb, out-of-square diagonals, actual sheet thickness, chosen slide
+   clearance, plus any assumed brief values).
+5. **Dimensioned part drawings & machining** — finished size (`Length × Width × Thickness` in mm,
+   where `Length` = grain direction), raw cut size if edge banding ≥ 1.5 mm, and machining (grooves,
+   rabbets, Ø35 hinge cups, 32 mm pin rows at 37 mm from front).
+6. **Orthographic 2D views (front, side, top)** — crisp SVG (`plans-2d.svg`), dual dimension chain
+   (outer envelope in blue, inner clearances in green), door swing triangles, scale & `"mm"` note.
+   See `references/plans-2d.md`.
+7. **Cut list (bill of materials)** — grouped identical parts (`Ref · Description · Qty · Length ·
+   Width · Thick. · Material · Edge banding [L1/L2/l1/l2] · Notes`), plus `cutlist.csv`.
+8. **Optimized guillotine cutting diagram** — grouped by material + thickness, accounting for
+   **10–15 mm board trim cut**, **3–4 mm kerf**, and **grain/decor lock**. Report exact sheet count,
+   waste %, and reusable offcuts (≥ 150 mm) with `cutting-diagrams.svg`.
+9. **Hardware & consolidated shopping list** — exact references and quantities (hinge crank & count,
+   slide type/length, shelf pins, screws/dowels/biscuits, handles, wall anchors) + shopping take-off
+   (sheets by format, edge banding linear meters with **+15% margin**, glue, finish). See
+   `references/materials-hardware.md`.
+10. **Tool list** — tailored to the user's declared tools (cutting, joining, drilling, measuring,
+    finishing), with practical workarounds for any missing tool.
+11. **Build & assembly sequence** — numbered shop order: acclimatize → trim & break down → machine →
+    edge band → pre-drill → **dry-fit** → glue/clamp (check diagonals) → hardware → on-site fixing.
+12. **Quality checks & tolerances** — diagonal difference ≤ 2 mm, flatness, front reveals (2–3 mm),
+    smooth hardware action, tip-restraint wall fixing.
+13. **Cost estimate & safety precautions** — budget computed from **whole sheets** + hardware +
+    finish + consumables (indicative, supplier-confirmed), followed by project-specific PPE and
+    machine safety rules (MDF dust extraction, push sticks, ventilation).
+14. **Interactive 3D model ⭐** — standalone HTML viewer (`model-3d.html`) with orbit/pan/zoom,
+    Iso/Front/Side/Top views, exploded slider, X-Ray transparency, hide/show part, dimensions toggle,
+    and grouped legend. Save or present it using the active environment's file mechanism.
 
-### 9. Tool list
-List only what the project requires, noting alternatives based on the tools declared in Step 0.
-Separate cutting, assembly, drilling, measuring, and finishing tools. If a machining step needs a tool
-the user lacks (e.g. a router for a groove), offer a workaround (e.g. a surface-mounted screwed back
-panel instead of a grooved one).
+## Pre-delivery completion check
 
-### 10. Build and assembly steps
-A logical, numbered order: breaking down stock → machining → edge banding → pre-drilling → dry-fit →
-glue/screw → install hardware → adjustments → on-site fixing. Call out the watch points at each step
-(squareness, part orientation, clamping). A dry-fit before gluing is always recommended.
+Before sending Phase 2, verify every item:
+- All dimensions in mm; zero unflagged assumptions.
+- Inside widths/heights + thicknesses = exterior envelope; drawer slides ≤ usable carcass depth.
+- Zero 3D part collisions; 3D viewer envelope matches 2D plans and cut list.
+- Shelf deflection verified against `L/360` and `3 mm` limit.
+- Grain direction, edge banding deduction (if ≥ 1.5 mm), trim cut, and kerf respected in cutting diagram.
 
-### 11. Quality checks
-A verification checklist: carcass squareness (measure both diagonals, difference ≤ 2 mm), flatness,
-front alignment, even gaps between doors/drawers, slide and hinge operation, stability and fixing.
-State the target tolerances.
+## Reference files (load only when the branch applies)
 
-### 12. Cost estimate
-A table of Material (sheets + edge banding) + Hardware + Finish + Consumables, with subtotals and a
-total. Compute the material from the **number of sheets** in the cutting diagram (not theoretical
-square meters), waste included. Give a range if prices are missing, and note the figures are
-indicative, excluding delivery, to be confirmed with the supplier.
-
-### 13. Safety precautions
-Project-specific risks and PPE: eye protection, hearing protection, dust mask (especially MDF and
-sanding), dust extraction. Power-tool rules (push stick on the saw, feed direction, workpiece
-clamped). Ventilation for finishing products. Adapt to the tools actually used.
-
-### 14. Interactive 3D model  ⭐
-This is the skill's signature. Build a **standalone HTML artifact** showing the piece in 3D,
-manipulable by mouse and touch, with dimensions and details. Follow `references/viewer-3d.md` in
-full: it contains the complete template and how to parametrize it from the cut list. The model must
-allow:
-- free rotation, zoom, recenter;
-- an **exploded view** (slider) to understand the assembly;
-- **show/hide dimensions** for the overall envelope;
-- **click a part** → highlight + show its reference and exact dimensions (W × H × D);
-- a legend listing every part.
-
-Place this deliverable right after the concept sketch if the user wants to "see" the piece first, or
-at the end as a synthesis — your call based on the request.
-
-## When to ask before producing
-
-Before generating the full package, confirm you have the 6 🔴 fields. If any are missing, ask first —
-a package built on invented dimensions is useless and dangerous at the saw. For a deliberately drafted
-project, open the package with an **"Assumptions to confirm"** box listing each assumed dimension.
-
-## Reference files
-
-Load the file you need when you need it; don't read them all at once.
-
-- `references/viewer-3d.md` — complete HTML/Three.js template for the interactive 3D model and how to
-  parametrize it (read this for deliverable 14, every time).
-- `references/plans-2d.md` — dimensioning conventions, SVG template for orthographic views, cut-list
-  template, and the cutting-diagram method (deliverables 4 to 7).
-- `references/materials-hardware.md` — standard panel thicknesses and sheet formats, choosing species
-  and panels, and hardware sizing (hinges, slides, screws, dowels, biscuits).
-- `references/joinery-calculations.md` — choosing joints by use, functional clearances, shelf
-  deflection, wood movement, squareness, and cutting-optimization rules.
+- `references/joinery-calculations.md` — joints, clearances (carcass, full/half/inset doors,
+  side-mount & undermount drawers, 32 mm system), deflection formula, wood movement, squareness.
+- `references/materials-hardware.md` — sheet thicknesses/formats, trim cuts, solid-wood species,
+  edge banding, hardware sizing, finishes.
+- `references/plans-2d.md` — 2D SVG conventions, door swings, grain/edge notation, guillotine rules,
+  CSV export, manual SVG templates.
+- `references/viewer-3d.md` — right-handed 3D coordinate frame, engine usage, manual HTML template.
+- `references/solid-wood-furniture.md` — load for **tables, desks, workbenches, beds, benches, or
+  solid-wood frames**: ergonomics, leg/apron sizing, bracing, tabletop attachment, movement math.
+- `scripts/woodwork_engine.py` — deterministic validator, deflection calculator, guillotine packer,
+  and SVG/CSV/3D HTML generator (`--help` for CLI subcommands).

@@ -131,11 +131,11 @@
 
   <!-- HERO -->
   <section class="hero">
-    <div class="eyebrow">A skill for Claude · Custom woodworking</div>
+    <div class="eyebrow">A skill for AI coding agents · Custom woodworking</div>
     <h1 class="display">From sketch<br>to <span class="w">sawdust</span>.</h1>
-    <p class="lead">Describe a piece of furniture. Get <span style="color:var(--ink);font-weight:600">dimensioned plans</span>,
-      a cut list, an optimized cutting diagram — and a <span style="color:var(--blue);font-weight:600">3D model you
-      turn by hand</span>, part by part, dimensions on tap.</p>
+    <p class="lead">Describe a piece of furniture. Get <span style="color:var(--ink);font-weight:600">verified 2D plans</span>,
+      a cut list, a guillotine cutting diagram, shelf-sag checks — and a <span style="color:var(--blue);font-weight:600">3D model you
+      inspect by hand</span>, with X-Ray, part hiding, and dimensions on tap.</p>
     <div class="cta">
       <a href="#demo" class="btn btn-primary">Open the 3D demo</a>
       <a href="woodworking.skill" class="btn btn-ghost">Download the skill</a>
@@ -157,7 +157,7 @@
       <iframe src="demo.html" title="Interactive 3D model — bookcase" loading="lazy"></iframe>
     </div>
     <p class="mono" style="font-size:12px;color:var(--muted);margin-top:12px;text-align:center">
-      Drag to rotate · scroll / pinch to zoom · "exploded view" slider · click a part for its dimensions
+      Drag to rotate · Right-drag / Shift+drag to pan · Iso/Front/Side/Top views · X-Ray · Exploded view · Click a part to inspect or hide
     </p>
   </section>
 
@@ -171,19 +171,19 @@
       <p>A shop-ready build package, generated in the logical order of the project.</p>
     </div>
     <div class="grid">
-      <div class="cell"><div class="n">01</div><h3>Needs analysis</h3></div>
+      <div class="cell"><div class="n">01</div><h3>Needs &amp; options</h3></div>
       <div class="cell"><div class="n">02</div><h3>Overall dimensions</h3></div>
-      <div class="cell"><div class="n">03</div><h3>Concept sketch</h3></div>
-      <div class="cell"><div class="n">04</div><h3>Drawing of each part</h3></div>
-      <div class="cell"><div class="n">05</div><h3>Front · side · top views</h3></div>
-      <div class="cell"><div class="n">06</div><h3>Cut list (BOM)</h3></div>
-      <div class="cell"><div class="n">07</div><h3>Optimized cutting diagram</h3></div>
-      <div class="cell"><div class="n">08</div><h3>Hardware list</h3></div>
-      <div class="cell"><div class="n">09</div><h3>Tool list</h3></div>
-      <div class="cell"><div class="n">10</div><h3>Build &amp; assembly</h3></div>
-      <div class="cell"><div class="n">11</div><h3>Quality checks</h3></div>
-      <div class="cell"><div class="n">12</div><h3>Cost estimate</h3></div>
-      <div class="cell"><div class="n">13</div><h3>Safety precautions</h3></div>
+      <div class="cell"><div class="n">03</div><h3>Concept layout</h3></div>
+      <div class="cell"><div class="n">04</div><h3>Verify before cutting</h3></div>
+      <div class="cell"><div class="n">05</div><h3>Part drawings &amp; machining</h3></div>
+      <div class="cell"><div class="n">06</div><h3>Front · side · top SVG</h3></div>
+      <div class="cell"><div class="n">07</div><h3>Cut list &amp; CSV</h3></div>
+      <div class="cell"><div class="n">08</div><h3>Guillotine cutting diagram</h3></div>
+      <div class="cell"><div class="n">09</div><h3>Hardware &amp; shopping list</h3></div>
+      <div class="cell"><div class="n">10</div><h3>Tailored tool list</h3></div>
+      <div class="cell"><div class="n">11</div><h3>Build &amp; assembly</h3></div>
+      <div class="cell"><div class="n">12</div><h3>Quality checks</h3></div>
+      <div class="cell"><div class="n">13</div><h3>Cost &amp; safety</h3></div>
       <div class="cell star"><div class="n">14 ★</div><h3>Interactive 3D model</h3></div>
     </div>
   </section>
@@ -218,11 +218,12 @@
   <!-- RULES -->
   <section>
     <div class="rules">
-      <h2>Three rules, baked in</h2>
+      <h2>Four rules, baked in</h2>
       <div class="r">
         <div><h4>// millimeters</h4><p>Every dimension in mm. No ambiguous units, ever.</p></div>
         <div><h4>// never invented</h4><p>A missing dimension is asked for, not guessed. Assumptions are flagged before cutting.</p></div>
-        <div><h4>// clearances subtracted</h4><p>Available space isn't the part dimension: thicknesses, gaps, and joinery are subtracted.</p></div>
+        <div><h4>// clearances subtracted</h4><p>Available space isn't the part dimension: thicknesses, gaps, edge banding, and joinery are subtracted.</p></div>
+        <div><h4>// engine verified</h4><p>Zero-dependency Python checks 3D collisions, L⁴ shelf deflection, and guillotine cuts from one JSON source.</p></div>
       </div>
     </div>
   </section>

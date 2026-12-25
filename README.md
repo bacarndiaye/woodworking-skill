@@ -1,15 +1,14 @@
-<!-- {{...}} tokens are replaced automatically by setup-github.sh -->
-<h1 align="center">🪚 Woodworking Skill for Claude</h1>
+<h1 align="center">Woodworking Skill</h1>
 
 <p align="center">
-  <strong>From a description to a complete build package — dimensioned plans, cut list,
-  cutting diagram, and an <em>interactive 3D model</em>.</strong>
+  <strong>From a description or sketch to a verified, shop-ready build package — dimensioned 2D SVG plans,
+  cut list, guillotine cutting diagram, deflection checks, and an <em>interactive 3D model</em>.</strong>
 </p>
 
 <p align="center">
-  <a href="https://bacarndiaye.github.io/woodworking-skill/"><img alt="Live demo" src="https://img.shields.io/badge/3D%20demo-live-1d4ed8?style=for-the-badge"></a>
+  <a href="https://bacarndiaye.github.io/woodworking-skill/"><img alt="Live 3D demo" src="https://img.shields.io/badge/3D%20demo-live-1d4ed8?style=for-the-badge"></a>
   <a href="dist/woodworking.skill"><img alt="Download the skill" src="https://img.shields.io/badge/Download-woodworking.skill-c8924a?style=for-the-badge"></a>
-  <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2a2f3a?style=for-the-badge">
+  <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-2a2f3a?style=for-the-badge">
 </p>
 
 <p align="center">
@@ -21,55 +20,60 @@
 
 ## What this skill does
 
-This skill turns a simple furniture description (or photos, sketches, and dimensions) into a
-**complete, shop-ready build package**, together with a **3D model you can manipulate** in the
-browser. It's built for a woodworker or serious DIYer who has to buy the material, cut accurately,
-and assemble without surprises.
+Turns a furniture description (or photos, sketches, and room dimensions) into a **verified build
+package** and an **interactive 3D HTML viewer** — usable on Claude Desktop, Claude Code, Codex,
+Cursor, and any `SKILL.md`-compatible agent.
 
-For every project, it produces, in order:
+### Two-phase workflow (plus express mode)
 
-1. Needs analysis (with 2–3 compared technical options)
-2. Overall dimensions
-3. Concept sketch
-4. Dimensioned drawing of each part
-5. Front, side, and top views
-6. Cut list (bill of materials)
-7. Optimized cutting diagram
-8. Hardware list
-9. Tool list
-10. Build and assembly steps
-11. Quality checks
-12. Cost estimate
-13. Safety precautions
-14. **Interactive 3D model** ⭐
+- **Phase 1 — Design lock**: gathers the 6 critical fields, compares 2–3 technical options, sets
+  overall dimensions and subtraction logic, and checks ergonomics/sag before drafting shop drawings.
+- **Phase 2 — Verified shop package**: builds a single `project.json` source of truth, validates it
+  with the bundled Python engine (`skill/scripts/woodwork_engine.py`, zero dependencies), and
+  delivers:
+  - Dimensions to verify before cutting
+  - Dimensioned part drawings & machining (Ø35 hinge cups, 32 mm system at 37 mm setback, grooves)
+  - Orthographic 2D SVG views (front, side, top) with dual dimension chains & ISO/DIN door swings
+  - Grouped cut list (Markdown + `cutlist.csv` for *CutList Optimizer* / *OpenCutList*)
+  - Optimized **guillotine** cutting diagram SVG (10–15 mm trim cut, 3–4 mm kerf, grain lock, waste %, reusable offcuts)
+  - Hardware sizing & consolidated shopping list (sheets, edge banding with +15% margin, fasteners)
+  - Tailored tool list, build sequence, quality tolerances, cost estimate, and PPE/safety rules
+  - **Interactive 3D HTML model** ⭐
 
-### Three rules baked in
+### Built-in deterministic engine
 
-- **Everything in millimeters.** No ambiguous units.
-- **No invented dimensions.** Any assumed value is listed in a "Dimensions to verify before cutting"
-  box.
-- **Available space ≠ part dimension.** Functional clearances, thicknesses, and joinery are always
-  subtracted.
+LLMs make silent arithmetic errors on $L^4$ deflection formulas, 2D sheet nesting, and 3D part
+collisions. `skill/scripts/woodwork_engine.py` eliminates that drift:
+
+- **3D AABB collision & envelope checks** — catches overlapping panels before a single board is cut.
+- **Exact shelf deflection calculator** ($f = \frac{5 q L^4}{384 E I}$ vs `min(L/360, 3 mm)`).
+- **Real guillotine 2D bin-packing** — straight edge-to-edge cuts, perimeter trim, kerf, grain lock,
+  and thick edge-banding (`≥ 1.5 mm` ABS) raw cut deduction.
+- **Single source of truth** — generates `plans-2d.svg`, `cutting-diagrams.svg`, `summary.md`,
+  `cutlist.csv`, and `model-3d.html` from the exact same `project.json`.
 
 ---
 
-## The interactive 3D model
+## Interactive 3D model
 
-This is the skill's signature. Every project generates a standalone 3D page where you can **rotate,
-zoom, recenter**, trigger an **exploded view**, **show/hide dimensions**, and **click any part** to
-read its exact dimensions (W × H × D) and material.
+Every project generates a standalone HTML viewer (no build step, dual-CDN Three.js with graceful
+offline fallback):
 
-👉 **[Open the live 3D demo](https://bacarndiaye.github.io/woodworking-skill/)** (the bookcase above, manipulable in real time).
+- **Orbit, pan, scroll & mobile pinch-to-zoom**
+- **Preset views**: Iso, Front, Side, Top
+- **Exploded view slider** (0–100%)
+- **X-Ray transparency & Hide/Show part** (inspect drawers/shelves behind doors)
+- **Click any part** → inspect finished `L × W × T`, material, edge banding, and machining notes
+- **Grouped legend** (by part reference, cycling through instances on click)
 
-Under the hood, each piece is described by a single small array of parts; the rest of the code is
-generic, so the model adapts to any piece: cabinet, wardrobe, desk, table, shelf…
+👉 **[Open the live 3D demo](https://bacarndiaye.github.io/woodworking-skill/)**
 
 ---
 
 ## Technical plans
 
-The orthographic views are dimensioned in millimeters, with a dual dimension chain (envelope in blue,
-details in green):
+Orthographic views are dimensioned in millimeters with a dual dimension chain (overall envelope in
+blue, functional clearances in green):
 
 <p align="center">
   <img src="docs/assets/plans-2d.png" alt="Dimensioned plans: front, side, and top views" width="92%">
@@ -79,43 +83,34 @@ details in green):
 
 ## Install
 
+### Claude Desktop / Claude.ai
 1. Download **[`dist/woodworking.skill`](dist/woodworking.skill)**.
-2. In Claude, open the **Capabilities / Skills** settings and import the `.skill` file.
-3. The skill triggers whenever you mention custom furniture, a cabinet, a shelf, a cutting diagram, a
-   cut list, etc. You can also attach it to a Project.
+2. Open **Settings → Capabilities / Skills** and import the `.skill` archive.
 
-> Prefer the editable version? Everything is in [`skill/`](skill/): `SKILL.md` (the workflow) and
-> `references/` (the technical sheets).
+### Claude Code / Codex / Cursor / Antigravity (`SKILL.md`)
+Copy `skill/` into your skills directory:
+
+```bash
+git clone https://github.com/bacarndiaye/woodworking-skill.git
+cp -r woodworking-skill/skill ~/.agents/skills/woodworking
+# or for Claude Code:
+cp -r woodworking-skill/skill ~/.claude/skills/woodworking
+```
 
 ---
 
-## Usage
+## Running the engine standalone
 
-Provide the project brief — at minimum the **6 critical fields** (available width, height, depth,
-material, thickness, load to support):
+```bash
+# Validate geometry, collisions, and shelf deflection
+python3 skill/scripts/woodwork_engine.py validate examples/bookcase.json
 
+# Generate all deliverables (plans-2d.svg, cutting-diagrams.svg, cutlist.csv, summary.md, model-3d.html)
+python3 skill/scripts/woodwork_engine.py build examples/bookcase.json --out ./build --strict
+
+# Quick shelf deflection check
+python3 skill/scripts/woodwork_engine.py deflection --span 800 --depth 300 --thickness 18 --load 20 --material plywood
 ```
-Project type          :
-Use                   :
-Location              :
-Available width       :            mm
-Available height      :            mm
-Available depth       :            mm
-Desired material      :
-Panel thickness       :            mm
-Color / finish        :
-Number of doors       :
-Number of drawers     :
-Number of shelves     :
-Load to support       :            kg
-Budget                :            (currency)
-Tools available       :
-Specific constraints  :
-Photos / sketches     :
-```
-
-Claude returns the full package and the 3D model. If a critical dimension is missing, it asks for it
-rather than inventing it.
 
 ---
 
@@ -123,25 +118,37 @@ rather than inventing it.
 
 ```
 .
-├── skill/                     # Editable skill source
-│   ├── SKILL.md               #   Workflow and rules
-│   └── references/            #   Technical sheets (3D, plans, materials, calculations)
-├── dist/
-│   └── woodworking.skill      # Packaged skill, ready to install
-├── docs/                      # Showcase site (GitHub Pages)
-│   ├── index.html             #   Landing page
-│   ├── demo.html              #   Interactive 3D demo
-│   └── assets/                #   Images
-└── README.md
+├── skill/
+│   ├── SKILL.md                             # Workflow, modes, and verification rules
+│   ├── scripts/
+│   │   └── woodwork_engine.py               # Deterministic validator, packer & SVG/3D generator
+│   └── references/
+│       ├── joinery-calculations.md          # Joints, clearances, drawers, hinges, deflection
+│       ├── materials-hardware.md            # Sheets, trim, edge banding, hardware, shopping list
+│       ├── plans-2d.md                      # 2D SVG conventions, grain/edge notation, CSV
+│       ├── viewer-3d.md                     # Right-handed 3D frame & fallback HTML template
+│       └── solid-wood-furniture.md          # Tables, desks, workbenches, ergonomics, movement
+├── examples/
+│   ├── bookcase.json                        # Melamine & plywood bookcase (demo source)
+│   └── solid-oak-desk.json                  # Solid-wood desk with aprons & movement clips
+├── tests/
+│   └── test_woodwork_engine.py              # Unit tests (collisions, deflection, packing, outputs)
+├── scripts/
+│   └── package.sh                           # Tests, regenerates demo, builds .skill archive
+├── dist/woodworking.skill                   # Packaged skill ready to import
+├── docs/                                    # GitHub Pages showcase & live 3D demo
+└── .github/workflows/ci.yml                 # Automated verification & packaging check
 ```
 
-The technical sheets cover: the complete 3D-model template, dimensioning conventions and the 2D /
-cutting-diagram templates, real panel thicknesses and formats with hardware sizing, and the
-calculations (functional clearances, **shelf deflection**, wood movement, squareness).
+## Contributing / Rebuilding the package
 
----
+```bash
+./scripts/package.sh
+```
+
+Runs the test suite, regenerates `docs/demo.html` from `examples/bookcase.json`, and produces a
+deterministic `dist/woodworking.skill` archive synced to `docs/woodworking.skill`.
 
 ## License
 
-[MIT](LICENSE) — free to use, modify, and share. The example renders show a bookcase generated by the
-skill.
+[MIT](LICENSE)

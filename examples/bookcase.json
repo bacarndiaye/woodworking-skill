@@ -1,0 +1,104 @@
+{
+  "title": "Bookcase 800 × 1800 × 300",
+  "envelope": { "w": 800, "h": 1800, "d": 300 },
+  "kerf": 4,
+  "trim": 10,
+  "boards": {
+    "melamine_18": {
+      "material": "Melamine",
+      "thickness": 18,
+      "length": 2800,
+      "width": 2070,
+      "grain": true
+    },
+    "plywood_8": {
+      "material": "Plywood",
+      "thickness": 8,
+      "length": 2500,
+      "width": 1250,
+      "grain": false
+    }
+  },
+  "parts": [
+    {
+      "ref": "A", "name": "Left side",
+      "x": 0, "y": 0, "z": 8, "w": 18, "h": 1800, "d": 292,
+      "mat": "melamine", "board": "melamine_18", "grain_axis": "h",
+      "edge_banding": { "L1": true, "thickness": 0.8 },
+      "role": "side", "notes": "32 mm shelf-pin rows at 37 mm from front"
+    },
+    {
+      "ref": "A", "name": "Right side",
+      "x": 782, "y": 0, "z": 8, "w": 18, "h": 1800, "d": 292,
+      "mat": "melamine", "board": "melamine_18", "grain_axis": "h",
+      "edge_banding": { "L1": true, "thickness": 0.8 },
+      "role": "side", "notes": "32 mm shelf-pin rows at 37 mm from front"
+    },
+    {
+      "ref": "B", "name": "Bottom",
+      "x": 18, "y": 0, "z": 8, "w": 764, "h": 18, "d": 292,
+      "mat": "melamine", "board": "melamine_18", "grain_axis": "w",
+      "edge_banding": { "L1": true, "thickness": 0.8 },
+      "role": "bottom", "notes": "Captured between sides (dowels)"
+    },
+    {
+      "ref": "B", "name": "Top",
+      "x": 18, "y": 1782, "z": 8, "w": 764, "h": 18, "d": 292,
+      "mat": "melamine", "board": "melamine_18", "grain_axis": "w",
+      "edge_banding": { "L1": true, "thickness": 0.8 },
+      "role": "top", "notes": "Captured between sides (dowels)"
+    },
+    {
+      "ref": "C", "name": "Fixed shelf",
+      "x": 18, "y": 891, "z": 8, "w": 764, "h": 18, "d": 290,
+      "mat": "melamine", "board": "melamine_18", "grain_axis": "w",
+      "edge_banding": { "L1": true, "thickness": 0.8 },
+      "role": "shelf", "notes": "Mid-height structural brace (dowels)"
+    },
+    {
+      "ref": "D", "name": "Adjustable shelf 1",
+      "x": 19, "y": 300, "z": 18, "w": 762, "h": 18, "d": 280,
+      "mat": "melamine", "board": "melamine_18", "grain_axis": "w",
+      "edge_banding": { "L1": true, "thickness": 0.8 },
+      "role": "shelf", "notes": "2 mm side clearance, 10 mm back clearance"
+    },
+    {
+      "ref": "D", "name": "Adjustable shelf 2",
+      "x": 19, "y": 595, "z": 18, "w": 762, "h": 18, "d": 280,
+      "mat": "melamine", "board": "melamine_18", "grain_axis": "w",
+      "edge_banding": { "L1": true, "thickness": 0.8 },
+      "role": "shelf", "notes": "2 mm side clearance, 10 mm back clearance"
+    },
+    {
+      "ref": "D", "name": "Adjustable shelf 3",
+      "x": 19, "y": 1190, "z": 18, "w": 762, "h": 18, "d": 280,
+      "mat": "melamine", "board": "melamine_18", "grain_axis": "w",
+      "edge_banding": { "L1": true, "thickness": 0.8 },
+      "role": "shelf", "notes": "2 mm side clearance, 10 mm back clearance"
+    },
+    {
+      "ref": "D", "name": "Adjustable shelf 4",
+      "x": 19, "y": 1485, "z": 18, "w": 762, "h": 18, "d": 280,
+      "mat": "melamine", "board": "melamine_18", "grain_axis": "w",
+      "edge_banding": { "L1": true, "thickness": 0.8 },
+      "role": "shelf", "notes": "2 mm side clearance, 10 mm back clearance"
+    },
+    {
+      "ref": "F", "name": "Back panel",
+      "x": 0, "y": 0, "z": 0, "w": 800, "h": 1800, "d": 8,
+      "mat": "plywood", "board": "plywood_8", "grain_axis": "h",
+      "edge_banding": {},
+      "role": "back", "notes": "Surface-mounted & screwed at rear; squares carcass"
+    }
+  ],
+  "shelf_checks": [
+    {
+      "ref": "C / D (shelves)",
+      "span": 764,
+      "depth": 280,
+      "thickness": 18,
+      "material": "melamine",
+      "load_kg": 12
+    }
+  ]
+}
